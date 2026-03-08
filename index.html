@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОГНЕЗАЩИТА — Демо-прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0d1b2e;
+  --secondary: #e03030;
+  --accent: #d4a843;
+  --bg: #f2f4f7;
+  --white: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #dde1e8;
+  --card-shadow: 0 4px 24px rgba(13,27,46,0.09);
+  --card-shadow-hover: 0 16px 48px rgba(13,27,46,0.16);
+  --r: 6px;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+a{text-decoration:none;color:inherit;}
+ul{list-style:none;}
+button{cursor:pointer;border:none;background:none;font-family:inherit;}
+
+/* DEMO BADGE */
+.demo-badge{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:var(--primary);font-size:0.72rem;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;padding:6px 20px;border-radius:20px;
+  z-index:9999;box-shadow:0 4px 12px rgba(212,168,67,0.4);
+  pointer-events:none;
+}
+
+.container{max-width:1200px;margin:0 auto;padding:0 28px;}
+
+/* HEADER */
+header{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  padding:22px 0;transition:var(--transition);
+}
+header.sticky{
+  background:rgba(13,27,46,0.97);padding:14px 0;
+  box-shadow:0 4px 24px rgba(0,0,0,0.18);backdrop-filter:blur(12px);
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.logo{
+  font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:2px;
+  color:var(--white);display:flex;align-items:center;gap:2px;
+}
+.logo em{color:var(--secondary);font-style:normal;}
+nav{display:flex;gap:28px;}
+nav a{color:rgba(255,255,255,0.75);font-size:0.88rem;font-weight:600;transition:var(--transition);letter-spacing:0.3px;}
+nav a:hover{color:var(--white);}
+.hdr-right{display:flex;align-items:center;gap:20px;}
+.phone-link{color:var(--white);font-weight:700;font-size:0.95rem;letter-spacing:-0.2px;}
+.btn{padding:11px 22px;border-radius:var(--r);font-weight:700;font-size:0.82rem;letter-spacing:0.6px;text-transform:uppercase;transition:var(--transition);display:inline-flex;align-items:center;gap:8px;}
+.btn-red{background:var(--secondary);color:var(--white);}
+.btn-red:hover{background:#c02020;transform:translateY(-2px);box-shadow:0 6px 20px rgba(224,48,48,0.4);}
+.btn-outline{border:1.5px solid rgba(255,255,255,0.35);color:var(--white);}
+.btn-outline:hover{background:var(--white);color:var(--primary);}
+.btn-dark{background:var(--primary);color:var(--white);}
+.btn-dark:hover{background:#1a2f50;}
+
+/* HERO */
+.hero{
+  position:relative;min-height:100vh;display:flex;align-items:center;
+  background:#071220;overflow:hidden;padding:120px 0 80px;
+}
+.hero-video-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(224,48,48,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 10% 80%, rgba(212,168,67,0.08) 0%, transparent 50%),
+    url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=2000') center/cover no-repeat;
+  opacity:0.35;
+}
+.hero-grid-overlay{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                   linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 90% 90% at center, black 40%, transparent 100%);
+}
+.hero-content{position:relative;z-index:2;max-width:820px;}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(224,48,48,0.15);border:1px solid rgba(224,48,48,0.35);
+  padding:6px 16px;border-radius:20px;margin-bottom:28px;
+  color:rgba(255,255,255,0.9);font-size:0.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-tag span{width:6px;height:6px;background:var(--secondary);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.4);}}
+.hero h1{
+  font-family:'Bebas Neue',cursive;font-size:clamp(3.5rem,7vw,6rem);line-height:0.95;
+  color:var(--white);letter-spacing:1px;margin-bottom:28px;
+  animation:fadeUp 0.7s ease 0.1s both;
+}
+.hero h1 em{color:var(--accent);font-style:normal;}
+.hero p{
+  font-size:1.15rem;color:rgba(255,255,255,0.7);margin-bottom:44px;
+  max-width:580px;line-height:1.7;animation:fadeUp 0.7s ease 0.2s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp 0.7s ease 0.3s both;}
+.hero-metrics{
+  display:flex;gap:48px;margin-top:72px;padding-top:40px;
+  border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;
+  animation:fadeUp 0.7s ease 0.4s both;
+}
+.metric{display:flex;flex-direction:column;gap:4px;}
+.metric-val{font-family:'Bebas Neue',cursive;font-size:2.6rem;color:var(--accent);letter-spacing:1px;line-height:1;}
+.metric-lbl{font-size:0.75rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;}
+
+/* CLIENTS BAR */
+.clients-bar{background:var(--white);padding:28px 0;border-bottom:1px solid var(--border);}
+.clients-inner{display:flex;align-items:center;gap:40px;overflow-x:auto;}
+.clients-label{font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;}
+.client-logo{
+  font-weight:800;font-size:1rem;color:var(--muted);opacity:0.5;
+  transition:var(--transition);white-space:nowrap;
+}
+.client-logo:hover{opacity:1;color:var(--primary);}
+
+/* SECTION COMMONS */
+section.pad{padding:100px 0;}
+.s-label{font-size:0.75rem;font-weight:700;color:var(--secondary);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px;}
+.s-title{font-family:'Bebas Neue',cursive;font-size:3.2rem;letter-spacing:1px;color:var(--primary);line-height:1;margin-bottom:16px;}
+.s-sub{font-size:1.05rem;color:var(--muted);max-width:640px;line-height:1.7;margin-bottom:60px;}
+
+/* SERVICES */
+#services{background:var(--bg);}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.svc-card{
+  background:var(--white);border-radius:var(--r);padding:36px;
+  box-shadow:var(--card-shadow);transition:var(--transition);
+  border-bottom:3px solid transparent;cursor:pointer;position:relative;overflow:hidden;
+}
+.svc-card::after{
+  content:'';position:absolute;inset:0;background:var(--secondary);
+  transform:translateX(-105%);transition:var(--transition);opacity:0.04;z-index:0;
+}
+.svc-card:hover{transform:translateY(-8px);box-shadow:var(--card-shadow-hover);border-bottom-color:var(--secondary);}
+.svc-card:hover::after{transform:translateX(0);}
+.svc-card>*{position:relative;z-index:1;}
+.svc-icon{
+  width:54px;height:54px;background:#f0f3f8;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:20px;transition:var(--transition);
+}
+.svc-card:hover .svc-icon{background:var(--secondary);transform:scale(1.1);}
+.svc-card h3{font-size:1.15rem;font-weight:800;color:var(--primary);margin-bottom:12px;}
+.svc-card p{font-size:0.9rem;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+.svc-more{font-size:0.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--secondary);display:flex;align-items:center;gap:6px;}
+
+/* PROCESS */
+#process{background:var(--primary);}
+#process .s-title{color:var(--white);}
+#process .s-sub{color:rgba(255,255,255,0.55);}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;}
+.process-steps::after{
+  content:'';position:absolute;top:28px;left:12.5%;right:12.5%;height:2px;
+  background:linear-gradient(90deg,rgba(224,48,48,0.6),rgba(212,168,67,0.6));
+  z-index:0;
+}
+.p-step{position:relative;z-index:1;padding:0 20px 0 0;}
+.p-num{
+  width:56px;height:56px;background:var(--secondary);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',cursive;font-size:1.4rem;color:var(--white);
+  margin-bottom:24px;box-shadow:0 0 0 4px rgba(224,48,48,0.2);
+}
+.p-step h4{font-size:1.05rem;font-weight:800;color:var(--white);margin-bottom:8px;}
+.p-step p{font-size:0.88rem;color:rgba(255,255,255,0.5);line-height:1.6;}
+
+/* PROJECTS */
+#projects{background:var(--white);}
+.filter-tabs{display:flex;gap:10px;margin-bottom:36px;flex-wrap:wrap;}
+.ftab{
+  padding:9px 22px;border-radius:30px;background:var(--bg);
+  border:1.5px solid var(--border);font-weight:700;font-size:0.85rem;
+  transition:var(--transition);color:var(--muted);
+}
+.ftab.active,.ftab:hover{background:var(--primary);color:var(--white);border-color:var(--primary);}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.proj-card{
+  position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;
+  box-shadow:var(--card-shadow);
+}
+.proj-img{
+  width:100%;height:100%;background-size:cover;background-position:center;
+  transition:transform 0.5s ease;
+}
+.proj-card:hover .proj-img{transform:scale(1.08);}
+.proj-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(transparent 30%, rgba(7,18,32,0.93));
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:28px;transform:translateY(10px);opacity:0;transition:var(--transition);
+}
+.proj-card:hover .proj-overlay{opacity:1;transform:translateY(0);}
+.proj-cat{font-size:0.72rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.proj-overlay h4{color:var(--white);font-size:1.05rem;font-weight:700;}
+
+/* CTA FORM SECTION */
+#contact{background:var(--primary);overflow:hidden;position:relative;}
+#contact::before{
+  content:'';position:absolute;right:-200px;top:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle, rgba(224,48,48,0.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cta-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.cta-left .s-title{color:var(--white);}
+.cta-left .s-sub{color:rgba(255,255,255,0.55);margin-bottom:32px;}
+.cta-perks{display:flex;flex-direction:column;gap:14px;}
+.perk{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,0.8);font-size:0.95rem;}
+.perk-icon{
+  width:30px;height:30px;background:rgba(46,180,100,0.15);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;
+}
+.cta-form-card{
+  background:var(--white);padding:44px;border-radius:12px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.25);
+}
+.cta-form-card h3{font-size:1.4rem;font-weight:800;color:var(--primary);margin-bottom:6px;}
+.cta-form-card .sub{font-size:0.88rem;color:var(--muted);margin-bottom:28px;}
+.fg{margin-bottom:18px;}
+.fl{display:block;font-size:0.78rem;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.fi{
+  width:100%;padding:13px 16px;border:1.5px solid var(--border);
+  border-radius:var(--r);font-size:0.95rem;font-family:'Manrope',sans-serif;
+  transition:var(--transition);background:var(--bg);color:var(--text);
+}
+.fi:focus{border-color:var(--secondary);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(224,48,48,0.1);}
+.fi-select{appearance:none;}
+.sub-btn{
+  width:100%;padding:15px;background:var(--secondary);color:var(--white);
+  border-radius:var(--r);font-weight:800;font-size:0.9rem;letter-spacing:0.8px;
+  text-transform:uppercase;margin-top:8px;transition:var(--transition);
+}
+.sub-btn:hover{background:#c02020;transform:translateY(-2px);box-shadow:0 8px 24px rgba(224,48,48,0.4);}
+.form-note{font-size:0.75rem;color:var(--muted);margin-top:12px;text-align:center;}
+.success-msg{display:none;text-align:center;padding:20px;}
+.success-msg .ok-icon{font-size:3rem;margin-bottom:12px;}
+.success-msg h3{color:#15803d;font-size:1.3rem;margin-bottom:8px;}
+.success-msg p{color:var(--muted);font-size:0.9rem;}
+
+/* FAQ */
+#faq{background:var(--bg);}
+.faq-list{max-width:780px;margin:0 auto;}
+.faq-item{
+  background:var(--white);border-radius:var(--r);margin-bottom:12px;
+  box-shadow:var(--card-shadow);overflow:hidden;
+}
+.faq-hdr{
+  padding:22px 28px;display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;font-weight:700;color:var(--primary);font-size:1rem;gap:16px;
+}
+.faq-hdr:hover{background:#fafbfc;}
+.faq-icon{
+  width:28px;height:28px;background:var(--bg);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:var(--transition);color:var(--muted);font-size:0.9rem;
+}
+.faq-item.active .faq-icon{background:var(--secondary);color:var(--white);transform:rotate(180deg);}
+.faq-body{
+  padding:0 28px;max-height:0;overflow:hidden;transition:max-height 0.4s ease,padding 0.3s;
+  color:var(--muted);font-size:0.93rem;line-height:1.7;
+}
+.faq-item.active .faq-body{max-height:180px;padding-bottom:22px;}
+
+/* FOOTER */
+footer{background:#06101c;padding:80px 0 40px;color:rgba(255,255,255,0.5);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:56px;}
+.f-logo{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:2px;color:var(--white);margin-bottom:16px;display:block;}
+.f-logo em{color:var(--secondary);font-style:normal;}
+.f-about{font-size:0.88rem;line-height:1.7;max-width:280px;}
+.f-title{color:var(--white);font-weight:800;font-size:0.78rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:20px;}
+.f-links li{margin-bottom:10px;}
+.f-links a{font-size:0.88rem;transition:var(--transition);}
+.f-links a:hover{color:var(--white);}
+.f-contacts p{font-size:0.88rem;line-height:1.8;}
+.f-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:32px;display:flex;justify-content:space-between;font-size:0.8rem;flex-wrap:wrap;gap:12px;}
+.f-license{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.25);
+  color:var(--accent);padding:5px 14px;border-radius:20px;font-size:0.75rem;font-weight:700;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;background:rgba(7,18,32,0.85);
+  backdrop-filter:blur(6px);z-index:3000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal.open{display:flex;}
+.modal-box{
+  background:var(--white);max-width:560px;width:100%;
+  border-radius:12px;padding:48px;position:relative;
+  animation:modalIn 0.3s ease both;max-height:90vh;overflow-y:auto;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.94) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-close{
+  position:absolute;top:18px;right:18px;width:32px;height:32px;
+  background:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:1rem;transition:var(--transition);
+}
+.modal-close:hover{background:var(--secondary);color:var(--white);}
+.modal-box h2{font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:8px;}
+.modal-box .modal-tag{font-size:0.75rem;font-weight:700;color:var(--secondary);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:block;}
+.modal-box p{color:var(--muted);font-size:0.95rem;line-height:1.7;margin-bottom:16px;}
+.modal-info{display:flex;flex-direction:column;gap:10px;margin:20px 0;background:var(--bg);padding:20px;border-radius:var(--r);}
+.info-row{display:flex;justify-content:space-between;font-size:0.9rem;}
+.info-row span:first-child{color:var(--muted);}
+.info-row span:last-child{font-weight:700;color:var(--primary);}
+
+/* MOBILE MENU */
+.mob-menu{
+  position:fixed;inset:0;background:var(--primary);z-index:2000;
+  display:flex;flex-direction:column;padding:80px 40px;gap:20px;
+  transform:translateX(-100%);transition:var(--transition);
+}
+.mob-menu.open{transform:translateX(0);}
+.mob-menu a{font-family:'Bebas Neue',cursive;font-size:2.2rem;letter-spacing:2px;color:var(--white);}
+.mob-close{position:absolute;top:24px;right:24px;color:var(--white);font-size:1.5rem;}
+.mob-toggle{display:none;color:var(--white);font-size:1.5rem;padding:4px;}
+
+/* SCROLL TOP */
+.scroll-top{
+  position:fixed;bottom:32px;right:32px;width:44px;height:44px;
+  background:var(--secondary);color:var(--white);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(224,48,48,0.4);
+  opacity:0;pointer-events:none;transition:var(--transition);z-index:900;font-size:1.1rem;
+}
+.scroll-top.visible{opacity:1;pointer-events:auto;}
+.scroll-top:hover{transform:translateY(-3px);background:#c02020;}
+
+/* TOOLTIP */
+[data-tip]{position:relative;}
+[data-tip]:hover::after{
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);background:var(--primary);color:var(--white);
+  font-size:0.75rem;padding:5px 10px;border-radius:4px;white-space:nowrap;
+  font-family:'Manrope',sans-serif;pointer-events:none;z-index:10;
+}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .services-grid,.projects-grid{grid-template-columns:repeat(2,1fr);}
+  .cta-wrap,.footer-grid{grid-template-columns:1fr;}
+  .process-steps{grid-template-columns:repeat(2,1fr);}
+  .process-steps::after{display:none;}
+  .cta-form-card{padding:32px;}
+}
+@media(max-width:768px){
+  nav,.hdr-right .btn{display:none;}
+  .mob-toggle{display:block;}
+  header{background:var(--primary);padding:14px 0;}
+  .services-grid,.projects-grid,.process-steps{grid-template-columns:1fr;}
+  .hero h1{font-size:3.5rem;}
+  .s-title{font-size:2.5rem;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .hero-metrics{gap:28px;}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-badge">✦ ДЕМО-ПРОТОТИП</div>
+
+<!-- SCROLL TOP -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- HEADER -->
+<header id="hdr">
+  <div class="container">
+    <div class="hdr">
+      <a href="#" class="logo"><em>ОГНЕ</em>ЗАЩИТА</a>
+      <nav>
+        <a href="#services">Услуги</a>
+        <a href="#projects">Объекты</a>
+        <a href="#contact">Цены</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="hdr-right">
+        <a href="tel:74950000000" class="phone-link" data-tip="Бесплатный звонок">+7 (495) 000-00-00</a>
+        <button class="btn btn-red" onclick="openConsult()">Консультация</button>
+        <button class="mob-toggle" onclick="toggleMob()">☰</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <button class="mob-close" onclick="toggleMob()">✕</button>
+  <a href="#services" onclick="toggleMob()">Услуги</a>
+  <a href="#projects" onclick="toggleMob()">Объекты</a>
+  <a href="#contact" onclick="toggleMob()">Цены</a>
+  <a href="#faq" onclick="toggleMob()">FAQ</a>
+  <a href="tel:74950000000" style="color:var(--accent)">+7 (495) 000-00-00</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-video-bg"></div>
+  <div class="hero-grid-overlay"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-tag"><span></span>Лицензия МЧС №77-Б/01234</div>
+      <h1>ПОЖАРНАЯ<br><em>БЕЗОПАСНОСТЬ</em><br>ДЛЯ БИЗНЕСА</h1>
+      <p>Полный цикл противопожарной защиты промышленных и коммерческих объектов. Проектирование, монтаж, обслуживание. Работаем с 2007 года.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-red">Получить расчет →</a>
+        <a href="#services" class="btn btn-outline">Наши услуги</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <span class="metric-val">17+</span>
+          <span class="metric-lbl">лет опыта</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">300+</span>
+          <span class="metric-lbl">объектов</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">1200+</span>
+          <span class="metric-lbl">систем на ТО</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">0</span>
+          <span class="metric-lbl">предписаний МЧС</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<div class="clients-bar">
+  <div class="container">
+    <div class="clients-inner">
+      <span class="clients-label">Нам доверяют</span>
+      <span class="client-logo">НЛМК</span>
+      <span class="client-logo">Wildberries</span>
+      <span class="client-logo">Группа ЛСР</span>
+      <span class="client-logo">OZON Logistics</span>
+      <span class="client-logo">Металлоинвест</span>
+      <span class="client-logo">Технониколь</span>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="pad" id="services">
+  <div class="container">
+    <div class="s-label">Что мы делаем</div>
+    <div class="s-title">Наши услуги</div>
+    <p class="s-sub">Полный комплекс работ по противопожарной защите в соответствии с требованиями МЧС и ГОСТ Р.</p>
+    <div class="services-grid">
+      <div class="svc-card" onclick="openSvc('fire')">
+        <div class="svc-icon">🔥</div>
+        <h3>Огнезащитная обработка</h3>
+        <p>Обработка металлоконструкций, воздуховодов и дерева сертифицированными составами для повышения огнестойкости.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+      <div class="svc-card" onclick="openSvc('alarm')">
+        <div class="svc-icon">🔔</div>
+        <h3>Пожарные системы</h3>
+        <p>Проектирование и монтаж систем АПС, СОУЭ, автоматического пожаротушения и дымоудаления.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+      <div class="svc-card" onclick="openSvc('ladder')">
+        <div class="svc-icon">🪜</div>
+        <h3>Испытание конструкций</h3>
+        <p>Ежегодная проверка пожарных лестниц и ограждений кровли с выдачей актов испытаний.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+      <div class="svc-card" onclick="openSvc('water')">
+        <div class="svc-icon">💧</div>
+        <h3>Пожарный водопровод</h3>
+        <p>Монтаж и перекатка пожарных рукавов, проверка на водоотдачу внутренних сетей.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+      <div class="svc-card" onclick="openSvc('evac')">
+        <div class="svc-icon">🗺️</div>
+        <h3>Планы эвакуации</h3>
+        <p>Разработка и изготовление фотолюминесцентных планов эвакуации по ГОСТ 34428-2018.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+      <div class="svc-card" onclick="openSvc('cat')">
+        <div class="svc-icon">🏭</div>
+        <h3>Категорирование зданий</h3>
+        <p>Расчет категорий по пожарной и взрывопожарной опасности для складов и производств.</p>
+        <div class="svc-more">Подробнее →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="pad" id="process">
+  <div class="container">
+    <div class="s-label" style="color:var(--accent)">Как мы работаем</div>
+    <div class="s-title">4 шага до результата</div>
+    <p class="s-sub">Прозрачный процесс от первого звонка до подписания актов.</p>
+    <div class="process-steps">
+      <div class="p-step">
+        <div class="p-num">01</div>
+        <h4>Аудит объекта</h4>
+        <p>Бесплатный выезд инженера для оценки текущего состояния систем и составления ТЗ.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">02</div>
+        <h4>Проектирование</h4>
+        <p>Разработка технического решения согласно действующим нормам пожарной безопасности.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">03</div>
+        <h4>Монтаж</h4>
+        <p>Профессиональная установка оборудования штатными аттестованными специалистами.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">04</div>
+        <h4>Обслуживание</h4>
+        <p>Регулярное ТО с журналом и подготовка документации к проверкам инспекции ГПН.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="pad" id="projects">
+  <div class="container">
+    <div class="s-label">Портфолио</div>
+    <div class="s-title">Реализованные объекты</div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filterProj(this,'all')">Все</button>
+      <button class="ftab" onclick="filterProj(this,'warehouse')">Склады</button>
+      <button class="ftab" onclick="filterProj(this,'factory')">Заводы</button>
+      <button class="ftab" onclick="filterProj(this,'office')">Бизнес-центры</button>
+    </div>
+    <div class="projects-grid" id="projGrid">
+      <div class="proj-card" data-cat="warehouse" onclick="openProj('ЛЦ «Север»','Склады','42 000','Огнезащита + АПС','60 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Склады</div><h4>Логистический центр «Север»</h4></div>
+      </div>
+      <div class="proj-card" data-cat="factory" onclick="openProj('Металлургический комбинат','Производство','80 000','Огнезащита + Дымоудаление','90 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Производство</div><h4>Металлургический комбинат</h4></div>
+      </div>
+      <div class="proj-card" data-cat="office" onclick="openProj('БЦ «Омега»','Офисы','18 000','АПС + СОУЭ + Планы эвакуации','30 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Бизнес-центры</div><h4>Бизнес-центр «Омега»</h4></div>
+      </div>
+      <div class="proj-card" data-cat="factory" onclick="openProj('Индустриальный парк «Запад»','Производство','55 000','Огнезащита + Водопровод','75 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Производство</div><h4>Индустриальный парк «Запад»</h4></div>
+      </div>
+      <div class="proj-card" data-cat="warehouse" onclick="openProj('Складской терминал A+','Склады','30 000','Полный комплекс','45 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Склады</div><h4>Складской терминал класса A+</h4></div>
+      </div>
+      <div class="proj-card" data-cat="office" onclick="openProj('МФЦ Деловой Квартал','Офисы','24 000','АПС + Эвакуация + ТО','40 дней')">
+        <div class="proj-img" style="background-image:url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800')"></div>
+        <div class="proj-overlay"><div class="proj-cat">Бизнес-центры</div><h4>МФЦ Деловой Квартал</h4></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FORM -->
+<section class="pad" id="contact">
+  <div class="container">
+    <div class="cta-wrap">
+      <div class="cta-left">
+        <div class="s-label" style="color:var(--accent)">Расчет стоимости</div>
+        <div class="s-title">Получите КП<br>за 24 часа</div>
+        <p class="s-sub">Наши инженеры подготовят точное коммерческое предложение после получения заявки.</p>
+        <div class="cta-perks">
+          <div class="perk"><div class="perk-icon">✅</div>Бесплатный выезд на замер</div>
+          <div class="perk"><div class="perk-icon">✅</div>Соблюдение всех норм МЧС</div>
+          <div class="perk"><div class="perk-icon">✅</div>Гарантия на работы от 3-х лет</div>
+          <div class="perk"><div class="perk-icon">✅</div>Работаем с НДС (ОСНО)</div>
+        </div>
+      </div>
+      <div class="cta-form-card">
+        <h3>Заявка на расчет</h3>
+        <p class="sub">Заполните форму — ответим в течение 15 минут</p>
+        <form id="leadForm" onsubmit="submitForm(event)">
+          <div class="fg">
+            <label class="fl">Тип объекта</label>
+            <select class="fi fi-select">
+              <option>Производственное здание</option>
+              <option>Складской комплекс</option>
+              <option>Торговый / Бизнес-центр</option>
+              <option>Другое</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Ваш телефон *</label>
+            <input type="tel" class="fi" placeholder="+7 (___) ___-__-__" required>
+          </div>
+          <div class="fg">
+            <label class="fl">Площадь объекта (м²)</label>
+            <input type="number" class="fi" placeholder="Например: 5 000">
+          </div>
+          <button type="submit" class="sub-btn">Получить расчет →</button>
+          <p class="form-note">Нажимая кнопку, вы даёте согласие на обработку персональных данных</p>
+        </form>
+        <div class="success-msg" id="formOk">
+          <div class="ok-icon">✅</div>
+          <h3>Заявка принята!</h3>
+          <p>Наш инженер свяжется с вами в ближайшее время для уточнения деталей.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="pad" id="faq">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="s-label" style="justify-content:center;display:flex">Вопросы и ответы</div>
+      <div class="s-title" style="text-align:center">Частые вопросы</div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-hdr">Какие гарантии вы предоставляете?<div class="faq-icon">▾</div></div>
+        <div class="faq-body">Мы предоставляем официальную гарантию на все виды монтажных работ от 3 лет. Используемые материалы имеют действующие сертификаты пожарной безопасности и проходят входной контроль качества.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-hdr">Как быстро вы выезжаете на объект?<div class="faq-icon">▾</div></div>
+        <div class="faq-body">Наш инженер готов выехать на объект для бесплатного аудита в течение 24 часов после вашего обращения (в пределах Москвы и МО). Для регионов предусмотрен онлайн-аудит по плану БТИ.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-hdr">Есть ли у вас лицензия МЧС?<div class="faq-icon">▾</div></div>
+        <div class="faq-body">Да, компания «ОГНЕЗАЩИТА» обладает полным пакетом лицензий МЧС и допусков СРО для проектирования, монтажа и обслуживания систем безопасности. Все документы доступны для проверки.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-hdr">Вы работаете с НДС?<div class="faq-icon">▾</div></div>
+        <div class="faq-body">Да, мы работаем по общей системе налогообложения (ОСНО) и являемся плательщиками НДС 20%. Это удобно для большинства B2B заказчиков — вы сможете принять НДС к вычету.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-hdr">Что входит в техническое обслуживание?<div class="faq-icon">▾</div></div>
+        <div class="faq-body">Плановое ТО включает: проверку работоспособности всех датчиков и извещателей, тестирование системы оповещения, осмотр огнезащитных покрытий, ведение журнала эксплуатации и подготовку документации к проверкам ГПН.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="f-logo"><em>ОГНЕ</em>ЗАЩИТА</span>
+        <p class="f-about">Экспертные инженерные решения в области пожарной безопасности. Работаем с 2007 года на благо отечественной промышленности.</p>
+      </div>
+      <div>
+        <div class="f-title">Услуги</div>
+        <ul class="f-links">
+          <li><a href="#services">Огнезащита</a></li>
+          <li><a href="#services">Сигнализация</a></li>
+          <li><a href="#services">Пожаротушение</a></li>
+          <li><a href="#services">Планы эвакуации</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="f-title">Компания</div>
+        <ul class="f-links">
+          <li><a href="#">О компании</a></li>
+          <li><a href="#projects">Объекты</a></li>
+          <li><a href="#">Лицензии</a></li>
+          <li><a href="#contact">Контакты</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="f-title">Контакты</div>
+        <p class="f-contacts"><p style="font-size:0.88rem;line-height:2">Москва, ул. Инженерная, д. 12<br>+7 (495) 000-00-00<br>info@ogne-safety.ru</p></p>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <p>© 2007–2026 ООО «ОГНЕЗАЩИТА». Все права защищены.</p>
+      <span class="f-license">🛡 Лицензия МЧС №77-Б/01234</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// Header sticky
+window.addEventListener('scroll',()=>{
+  document.getElementById('hdr').classList.toggle('sticky',scrollY>60);
+  document.getElementById('scrollTop').classList.toggle('visible',scrollY>400);
+});
+
+// Mobile menu
+function toggleMob(){
+  document.getElementById('mobMenu').classList.toggle('open');
+}
+
+// FAQ
+function toggleFaq(el){
+  const isOpen=el.classList.contains('active');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('active'));
+  if(!isOpen)el.classList.add('active');
+}
+
+// Project filter
+function filterProj(tab,cat){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  document.querySelectorAll('.proj-card').forEach(c=>{
+    const show=cat==='all'||c.dataset.cat===cat;
+    c.style.display=show?'block':'none';
+    if(show){c.style.animation='fadeUp 0.4s ease both';}
+  });
+}
+
+// Form submit
+function submitForm(e){
+  e.preventDefault();
+  document.getElementById('leadForm').style.display='none';
+  document.getElementById('formOk').style.display='block';
+}
+
+// Modal
+function openModal(html){
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('modal').addEventListener('click',function(e){
+  if(e.target===this)closeModal();
+});
+
+// Service modals
+const svcData={
+  fire:{
+    title:'Огнезащитная обработка',
+    tag:'Металл · Дерево · Воздуховоды',
+    desc:'Выполняем нанесение тонкослойных огнезащитных красок и конструктивной защиты на металлические конструкции, деревянные перекрытия и вентиляционные воздуховоды. Предел огнестойкости повышается до R120.',
+    items:[['Срок нанесения','1–5 дней'],['Гарантия покрытия','10 лет'],['Нормативная база','СП 2.13130, ГОСТ 30247'],['Документация','Акт ИПЛ + журнал работ']]
+  },
+  alarm:{
+    title:'Пожарные системы',
+    tag:'АПС · СОУЭ · Дымоудаление · Пожаротушение',
+    desc:'Проектируем и монтируем системы автоматической пожарной сигнализации (АПС), системы оповещения и управления эвакуацией (СОУЭ), автоматические установки дымоудаления и газового/порошкового пожаротушения.',
+    items:[['Оборудование','Болид, Рубеж, Notifier'],['Интеграция','СКУД, BMS, диспетчеризация'],['Гарантия','3 года'],['Документация','Исполнительная документация']]
+  },
+  ladder:{
+    title:'Испытание конструкций',
+    tag:'Пожарные лестницы · Ограждения кровли',
+    desc:'Проводим ежегодные испытания наружных пожарных лестниц и ограждений кровли на соответствие ГОСТ Р 53254-2009. По результатам оформляется протокол испытаний установленного образца.',
+    items:[['Срок','1 рабочий день'],['Результат','Протокол + акт'],['Норматив','ГОСТ Р 53254-2009'],['Выезд','Бесплатно в Москве/МО']]
+  },
+  water:{
+    title:'Противопожарный водопровод',
+    tag:'ВПВ · Рукава · Насосные станции',
+    desc:'Комплексная проверка и обслуживание внутреннего пожарного водопровода: перекатка рукавов на новую скатку, проверка задвижек, испытание насосных станций, ревизия гидрантов и пожарных кранов.',
+    items:[['Периодичность','2 раза в год'],['Документация','Акт испытаний + журнал'],['Норматив','СП 10.13130.2020'],['Срок','1–3 дня']]
+  },
+  evac:{
+    title:'Планы эвакуации',
+    tag:'ГОСТ 34428-2018 · Фотолюминесцент',
+    desc:'Разрабатываем планы эвакуации на фотолюминесцентной основе. Все символы, размеры и цветовые решения строго соответствуют ГОСТ 34428-2018. Производство в собственной типографии — от 2 рабочих дней.',
+    items:[['Материал','Фотолюминесцентная пленка'],['Срок изготовления','2–5 рабочих дней'],['Норматив','ГОСТ 34428-2018'],['Размещение','Инструктаж по размещению']]
+  },
+  cat:{
+    title:'Категорирование зданий',
+    tag:'По пожарной и взрывопожарной опасности',
+    desc:'Выполняем расчет категорий помещений и зданий по пожарной и взрывопожарной опасности по методике СП 12.13130.2009. Подготавливаем полный пакет отчетной документации для сдачи проверяющим органам.',
+    items:[['Результат','Расчётный отчет + таблица'],['Норматив','СП 12.13130.2009'],['Срок','3–7 рабочих дней'],['Формат','PDF + Word']]
+  }
+};
+
+function openSvc(key){
+  const s=svcData[key];
+  const rows=s.items.map(([k,v])=>`<div class="info-row"><span>${k}</span><span>${v}</span></div>`).join('');
+  openModal(`
+    <span class="modal-tag">${s.tag}</span>
+    <h2>${s.title}</h2>
+    <p>${s.desc}</p>
+    <div class="modal-info">${rows}</div>
+    <button class="btn btn-red" onclick="closeModal();document.getElementById('contact').scrollIntoView({behavior:'scroll'})">Запросить смету →</button>
+  `);
+}
+
+// Project modals
+function openProj(name,type,area,scope,time){
+  openModal(`
+    <span class="modal-tag">${type}</span>
+    <h2>${name}</h2>
+    <p>Реализован полный комплекс противопожарных мероприятий. Объект успешно прошёл приёмку инспектором ГПН без замечаний.</p>
+    <div class="modal-info">
+      <div class="info-row"><span>Тип объекта</span><span>${type}</span></div>
+      <div class="info-row"><span>Площадь</span><span>${area} м²</span></div>
+      <div class="info-row"><span>Выполненные работы</span><span>${scope}</span></div>
+      <div class="info-row"><span>Срок выполнения</span><span>${time}</span></div>
+      <div class="info-row"><span>Статус</span><span>✅ Сдано ГПН</span></div>
+    </div>
+    <button class="btn btn-dark" onclick="closeModal()">Закрыть</button>
+  `);
+}
+
+// Consult modal
+function openConsult(){
+  openModal(`
+    <span class="modal-tag">Бесплатно · Быстро</span>
+    <h2>Заказать консультацию</h2>
+    <p>Оставьте ваш номер — наш инженер свяжется с вами в течение 15 минут и ответит на все вопросы.</p>
+    <div class="fg" style="margin-top:20px">
+      <label class="fl">Ваш телефон</label>
+      <input type="tel" class="fi" placeholder="+7 (___) ___-__-__">
+    </div>
+    <button class="sub-btn" onclick="closeModal();alert('✅ Заявка принята! Ждите звонка.')">Жду звонка →</button>
+  `);
+}
+</script>
+</body>
+</html>
